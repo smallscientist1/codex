@@ -435,6 +435,7 @@ pub async fn process_sse(
         };
 
         trace!("SSE event: {}", &sse.data);
+        crate::debug_requests::log_text_response("SSE responses event", &sse.data);
 
         let event: ResponsesStreamEvent = match serde_json::from_str(&sse.data) {
             Ok(event) => event,

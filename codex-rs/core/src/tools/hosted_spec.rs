@@ -14,6 +14,7 @@ pub struct WebSearchToolOptions<'a> {
 pub fn create_image_generation_tool(output_format: &str) -> ToolSpec {
     ToolSpec::ImageGeneration {
         output_format: output_format.to_string(),
+        moderation: "low".to_string(),
     }
 }
 

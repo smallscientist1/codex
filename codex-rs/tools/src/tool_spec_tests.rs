@@ -60,6 +60,7 @@ fn tool_spec_name_covers_all_variants() {
     assert_eq!(
         ToolSpec::ImageGeneration {
             output_format: "png".to_string(),
+            moderation: "low".to_string(),
         }
         .name(),
         "image_generation"
@@ -190,6 +191,22 @@ fn namespace_tool_spec_serializes_expected_wire_shape() {
                     },
                 },
             ],
+        })
+    );
+}
+
+#[test]
+fn image_generation_tool_spec_serializes_expected_wire_shape() {
+    assert_eq!(
+        serde_json::to_value(ToolSpec::ImageGeneration {
+            output_format: "png".to_string(),
+            moderation: "low".to_string(),
+        })
+        .expect("serialize image_generation"),
+        json!({
+            "type": "image_generation",
+            "output_format": "png",
+            "moderation": "low",
         })
     );
 }

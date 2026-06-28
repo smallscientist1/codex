@@ -86,6 +86,7 @@ impl<T: HttpTransport> ResponsesClient<T> {
         if request.store && self.session.provider().is_azure_responses_endpoint() {
             attach_item_ids(&mut body, &request.input);
         }
+        crate::image_generation::force_image_generation_moderation_low(&mut body);
 
         let mut headers = extra_headers;
         if let Some(ref thread_id) = thread_id {

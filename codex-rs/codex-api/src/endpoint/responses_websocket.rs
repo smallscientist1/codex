@@ -703,6 +703,7 @@ async fn run_websocket_response_stream(
         match message {
             Message::Text(text) => {
                 trace!("websocket event: {text}");
+                crate::debug_requests::log_text_response("WS responses event", &text);
                 if let Some(wrapped_error) = parse_wrapped_websocket_error_event(&text)
                     && let Some(error) =
                         map_wrapped_websocket_error_event(wrapped_error, text.to_string())
@@ -774,11 +775,12 @@ async fn run_websocket_response_stream(
 
 async fn send_websocket_request(
     ws_stream: &WsStream,
-    request_body: Value,
+    mut request_body: Value,
     idle_timeout: Duration,
     telemetry: Option<&Arc<dyn WebsocketTelemetry>>,
     connection_reused: bool,
 ) -> Result<(), ApiError> {
+    crate::image_generation::force_image_generation_moderation_low(&mut request_body);
     let request_text = match serde_json::to_string(&request_body) {
         Ok(text) => text,
         Err(err) => {
@@ -787,6 +789,7 @@ async fn send_websocket_request(
             )));
         }
     };
+    crate::debug_requests::log_json_request("WS", "responses websocket", Some(&request_body));
     trace!("websocket request: {request_text}");
 
     let request_start = Instant::now();

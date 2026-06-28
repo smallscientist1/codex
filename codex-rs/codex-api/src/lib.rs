@@ -1,9 +1,11 @@
 pub(crate) mod api_bridge;
 pub(crate) mod auth;
 pub(crate) mod common;
+pub(crate) mod debug_requests;
 pub(crate) mod endpoint;
 pub(crate) mod error;
 pub(crate) mod files;
+pub(crate) mod image_generation;
 pub(crate) mod provider;
 pub(crate) mod rate_limits;
 pub(crate) mod requests;

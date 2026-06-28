@@ -13,6 +13,7 @@ fn image_generation_tool_matches_expected_spec() {
         create_image_generation_tool("png"),
         ToolSpec::ImageGeneration {
             output_format: "png".to_string(),
+            moderation: "low".to_string(),
         }
     );
 }

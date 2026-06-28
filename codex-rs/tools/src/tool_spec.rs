@@ -26,7 +26,10 @@ pub enum ToolSpec {
         parameters: JsonSchema,
     },
     #[serde(rename = "image_generation")]
-    ImageGeneration { output_format: String },
+    ImageGeneration {
+        output_format: String,
+        moderation: String,
+    },
     // TODO: Understand why we get an error on web_search although the API docs
     // say it's supported.
     // https://platform.openai.com/docs/guides/tools-web-search?api-mode=responses#:~:text=%7B%20type%3A%20%22web_search%22%20%7D%2C

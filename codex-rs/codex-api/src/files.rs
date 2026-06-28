@@ -7,6 +7,7 @@ use codex_client::build_reqwest_client_with_custom_ca;
 use reqwest::StatusCode;
 use reqwest::header::CONTENT_LENGTH;
 use serde::Deserialize;
+use serde_json::json;
 use tokio::fs::File;
 use tokio::time::Instant;
 use tokio_util::io::ReaderStream;
@@ -129,12 +130,14 @@ pub async fn upload_local_file(
         .unwrap_or("file")
         .to_string();
     let create_url = format!("{}/files", base_url.trim_end_matches('/'));
+    let create_body = json!({
+        "file_name": file_name,
+        "file_size": metadata.len(),
+        "use_case": OPENAI_FILE_USE_CASE,
+    });
+    crate::debug_requests::log_json_request("POST", &create_url, Some(&create_body));
     let create_response = authorized_request(auth, reqwest::Method::POST, &create_url)
-        .json(&serde_json::json!({
-            "file_name": file_name,
-            "file_size": metadata.len(),
-            "use_case": OPENAI_FILE_USE_CASE,
-        }))
+        .json(&create_body)
         .send()
         .await
         .map_err(|source| OpenAiFileError::Request {
@@ -162,6 +165,15 @@ pub async fn upload_local_file(
             path: path.to_path_buf(),
             source,
         })?;
+    crate::debug_requests::log_raw_request(
+        "PUT",
+        &create_payload.upload_url,
+        format!(
+            "<file upload: {} bytes from {}>",
+            metadata.len(),
+            path.display()
+        ),
+    );
     let upload_response = build_reqwest_client()
         .put(&create_payload.upload_url)
         .timeout(OPENAI_FILE_REQUEST_TIMEOUT)
@@ -191,8 +203,10 @@ pub async fn upload_local_file(
     );
     let finalize_started_at = Instant::now();
     loop {
+        let finalize_body_json = json!({});
+        crate::debug_requests::log_json_request("POST", &finalize_url, Some(&finalize_body_json));
         let finalize_response = authorized_request(auth, reqwest::Method::POST, &finalize_url)
-            .json(&serde_json::json!({}))
+            .json(&finalize_body_json)
             .send()
             .await
             .map_err(|source| OpenAiFileError::Request {

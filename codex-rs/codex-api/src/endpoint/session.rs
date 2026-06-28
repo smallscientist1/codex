@@ -100,9 +100,19 @@ impl<T: HttpTransport> EndpointSession<T> {
             |req| {
                 let auth = self.auth.clone();
                 let transport = &self.transport;
+                let method = req.method.clone();
+                let url = req.url.clone();
                 async move {
                     let req = auth.apply_auth(req).await.map_err(TransportError::from)?;
-                    transport.execute(req).await
+                    crate::debug_requests::log_codex_client_request(&req);
+                    let response = transport.execute(req).await?;
+                    crate::debug_requests::log_http_response(
+                        method,
+                        url,
+                        response.status,
+                        &response.body,
+                    );
+                    Ok(response)
                 }
             },
         )
@@ -143,6 +153,7 @@ impl<T: HttpTransport> EndpointSession<T> {
                 let transport = &self.transport;
                 async move {
                     let req = auth.apply_auth(req).await.map_err(TransportError::from)?;
+                    crate::debug_requests::log_codex_client_request(&req);
                     transport.stream(req).await
                 }
             },

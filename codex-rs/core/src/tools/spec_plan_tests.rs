@@ -889,13 +889,13 @@ async fn code_mode_only_can_expose_namespaced_multi_agent_v2_as_normal_tools() {
 }
 
 #[tokio::test]
-async fn hosted_tools_follow_provider_auth_model_and_config_gates() {
+async fn hosted_tools_follow_provider_model_and_config_gates() {
     let api_key_auth = probe(|turn| {
         set_feature(turn, Feature::ImageGeneration, /*enabled*/ true);
         turn.model_info.input_modalities = vec![InputModality::Image];
     })
     .await;
-    api_key_auth.assert_visible_lacks(&["image_generation"]);
+    api_key_auth.assert_visible_contains(&["image_generation"]);
 
     let image_generation = probe(|turn| {
         use_chatgpt_auth(turn);
@@ -904,6 +904,13 @@ async fn hosted_tools_follow_provider_auth_model_and_config_gates() {
     })
     .await;
     image_generation.assert_visible_contains(&["image_generation"]);
+
+    let text_only_model = probe(|turn| {
+        set_feature(turn, Feature::ImageGeneration, /*enabled*/ true);
+        turn.model_info.input_modalities = Vec::new();
+    })
+    .await;
+    text_only_model.assert_visible_lacks(&["image_generation"]);
 
     let live_web_search = probe(|turn| {
         set_web_search_mode(turn, WebSearchMode::Live);
